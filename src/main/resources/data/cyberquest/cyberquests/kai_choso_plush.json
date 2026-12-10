@@ -1,29 +1,33 @@
 {
-  "title": "A Piece of Home",
-  "description": "Kai quietly asks you to find a keepsake from the world he remembers.",
+  "title": "A Light in the Window",
+  "description": "Kai wants to make a place for himself on the island without forgetting his old home.",
   "category": "side",
   "journal_section": "journal",
-  "completion_text": "Seeing the Choso plush reminds Kai of the things that mattered to him back home. You keep the plush.",
+  "completion_text": "Kai decides to leave a light on for the people he cares about. You keep the lantern.",
   "repeatable": false,
   "auto_turn_in": false,
   "stages": [
     {
       "id": "kai_choso_plush",
-      "title": "A Piece of Home",
-      "lead": "Find the Choso plush. Hold it in your main hand and show Kai through his personal quest dialogue.",
+      "title": "A Light in the Window",
+      "lead": "Craft an ordinary lantern and talk with Kai about leaving a light on. Either objective can come first.",
       "notes": [
         "Personal quest offered through the corresponding character's friendship dialogue.",
         "Return to that character after completing the listed objectives."
       ],
       "objectives": [
         {
-          "id": "recover_plush",
-          "type": "deliver_item",
-          "target": "cybernpc:choso_plush",
-          "npc": "mason",
+          "id": "craft_lantern",
+          "type": "craft",
+          "target": "minecraft:lantern",
           "count": 1,
-          "consume": false,
-          "description": "Show Kai the Choso plush; it is not consumed."
+          "description": "Craft one lantern."
+        },
+        {
+          "id": "window_conversation",
+          "type": "discover",
+          "target": "cybernpc:secret_kai_research",
+          "description": "Talk to Kai about leaving a light in the window."
         }
       ]
     }
