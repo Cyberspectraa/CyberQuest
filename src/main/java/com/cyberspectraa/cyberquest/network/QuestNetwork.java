@@ -265,6 +265,16 @@ public final class QuestNetwork {
             );
         }
 
+        for (var entry : PlayerQuestData.missedPersonal(player).entrySet()) {
+            QuestDefinition quest = QuestRegistry.get(entry.getKey()).orElse(null);
+            if (quest == null) continue;
+            result.add(new JournalEntry(entry.getKey().toString(), quest.title(),
+                    quest.description(), quest.category(), "chronicle", "MISSED",
+                    "", "", "", 0, 0,
+                    entry.getValue() + " left the island through the Rift before you could finish this quest.",
+                    List.of(), List.of(), false));
+        }
+
         // Daily procedural jobs are intentionally omitted from Chronicle so it
         // remains a readable history of authored story and class adventures.
         for (ResourceLocation questId

@@ -33,10 +33,7 @@ public final class ClientJournalState {
 
     public static JournalEntry trackedEntry() {
         for (JournalEntry entry : entries) {
-            if (entry.tracked()
-                    && !"COMPLETED".equals(
-                        entry.status()
-                    )) {
+            if (entry.tracked() && !entry.archived()) {
                 return entry;
             }
         }

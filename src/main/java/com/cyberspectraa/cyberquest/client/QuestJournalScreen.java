@@ -212,9 +212,7 @@ public final class QuestJournalScreen extends Screen {
                     )
                 );
 
-            if (!"COMPLETED".equals(
-                    entry.status()
-            )) {
+            if (!entry.archived()) {
                 Rect track =
                     trackButton(layout);
 
@@ -586,9 +584,7 @@ public final class QuestJournalScreen extends Screen {
 
         String stageCount =
             entry.stageCount() > 1
-                && !"COMPLETED".equals(
-                    entry.status()
-                )
+                && !entry.archived()
                 ? "  "
                     + entry.stageNumber()
                     + "/"
@@ -622,13 +618,11 @@ public final class QuestJournalScreen extends Screen {
             4
         );
 
-        if ("COMPLETED".equals(
-                entry.status()
-        )) {
+        if (entry.archived()) {
             y += 6;
             y = sectionTitle(
                 graphics,
-                "Chronicle",
+                "MISSED".equals(entry.status()) ? "Missed" : "Chronicle",
                 x,
                 y,
                 right
@@ -785,7 +779,7 @@ public final class QuestJournalScreen extends Screen {
             case JOURNAL ->
                 "No active threads.";
             case CHRONICLE ->
-                "No completed quests.";
+                    "No quests in your chronicle yet.";
             case RACES ->
                 "No race information available.";
         };
@@ -1117,6 +1111,8 @@ public final class QuestJournalScreen extends Screen {
                 "ready to resolve";
             case "COMPLETED" ->
                 "resolved";
+            case "MISSED" ->
+                "Missed";
             default ->
                 "in your journal";
         };
@@ -1129,7 +1125,7 @@ public final class QuestJournalScreen extends Screen {
         ),
         CHRONICLE(
             "Chronicle",
-            "Resolved Tales"
+            "Past Adventures"
         ),
         RACES(
             "Races",
@@ -1152,12 +1148,10 @@ public final class QuestJournalScreen extends Screen {
         ) {
             return switch (this) {
                 case JOURNAL ->
-                    !"COMPLETED".equals(entry.status())
+                    !entry.archived()
                     && !"chronicle".equals(entry.section());
                 case CHRONICLE ->
-                    "COMPLETED".equals(
-                        entry.status()
-                    )
+                    entry.archived()
                     || "chronicle".equals(
                         entry.section()
                     );

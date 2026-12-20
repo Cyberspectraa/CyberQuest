@@ -16,9 +16,15 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class QuestManager {
     private QuestManager() {
+    }
+
+    /** Called on login or a committed ledger change by CyberNpc's optional bridge. */
+    public static void syncDepartures(ServerPlayer player, Map<ResourceLocation, String> departed) {
+        if (PlayerQuestData.reconcileDepartures(player, departed)) QuestNetwork.syncJournal(player, false);
     }
 
     public static boolean canStart(
@@ -29,10 +35,7 @@ public final class QuestManager {
             return false;
         }
 
-        if (PlayerQuestData.isActive(
-                player,
-                quest.id()
-        )) {
+        if (PlayerQuestData.isActive(player, quest.id()) || PlayerQuestData.isMissed(player, quest.id())) {
             return false;
         }
 
@@ -157,10 +160,7 @@ public final class QuestManager {
         ResourceLocation questId =
             quest.id();
 
-        if (PlayerQuestData.isActive(
-                player,
-                questId
-        )) {
+        if (PlayerQuestData.isActive(player, questId) || PlayerQuestData.isMissed(player, questId)) {
             return false;
         }
 
@@ -920,6 +920,7 @@ public final class QuestManager {
         ServerPlayer player,
         ResourceLocation questId
     ) {
+        PlayerQuestData.clearMissed(player, questId);
         PlayerQuestData.removeActive(
             player,
             questId

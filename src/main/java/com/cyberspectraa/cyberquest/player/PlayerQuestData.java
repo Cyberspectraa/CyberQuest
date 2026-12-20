@@ -7,7 +7,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 public final class PlayerQuestData {
@@ -16,6 +18,7 @@ public final class PlayerQuestData {
 
     private static final String VERSION_KEY = "Version";
     private static final String ACTIVE_KEY = "Active";
+    private static final String MISSED_KEY = "MissedPersonal";
     private static final String COMPLETED_KEY = "Completed";
     private static final String OBJECTIVES_KEY = "Objectives";
     private static final String ACCEPTED_AT_KEY = "AcceptedAt";
@@ -49,6 +52,65 @@ public final class PlayerQuestData {
         ResourceLocation questId
     ) {
         return completedIds(player).contains(questId);
+    }
+
+    /** Preserve accepted progress for a ledger recovery. Never reveal an unstarted quest. */
+    public static boolean reconcileDepartures(ServerPlayer player, Map<ResourceLocation, String> departed) {
+        CompoundTag root = root(player);
+        CompoundTag active = root.getCompound(ACTIVE_KEY);
+        CompoundTag missed = root.getCompound(MISSED_KEY);
+        if (departed.isEmpty() && missed.isEmpty()) return false;
+        Set<ResourceLocation> completed = completedIds(player);
+        boolean changed = false;
+        for (String key : new LinkedHashSet<>(missed.getAllKeys())) {
+            ResourceLocation id = ResourceLocation.tryParse(key);
+            if (id == null || (departed.containsKey(id) && !completed.contains(id))) continue;
+            CompoundTag record = missed.getCompound(key);
+            if (!completed.contains(id) && !active.contains(key) && record.contains("Progress", Tag.TAG_COMPOUND))
+                active.put(key, record.getCompound("Progress"));
+            missed.remove(key);
+            changed = true;
+        }
+        for (var entry : departed.entrySet()) {
+            String key = entry.getKey().toString();
+            if (!active.contains(key, Tag.TAG_COMPOUND) || completed.contains(entry.getKey())) continue;
+            CompoundTag record = new CompoundTag();
+            record.putString("Character", entry.getValue());
+            record.put("Progress", active.getCompound(key));
+            missed.put(key, record);
+            active.remove(key);
+            if (key.equals(root.getString(TRACKED_KEY))) root.remove(TRACKED_KEY);
+            changed = true;
+        }
+        if (changed) {
+            root.put(ACTIVE_KEY, active);
+            if (missed.isEmpty()) root.remove(MISSED_KEY);
+            else root.put(MISSED_KEY, missed);
+            write(player, root);
+        }
+        return changed;
+    }
+
+    public static Map<ResourceLocation, String> missedPersonal(ServerPlayer player) {
+        Map<ResourceLocation, String> result = new LinkedHashMap<>();
+        CompoundTag missed = root(player).getCompound(MISSED_KEY);
+        for (String key : missed.getAllKeys()) {
+            ResourceLocation id = ResourceLocation.tryParse(key);
+            if (id != null) result.put(id, missed.getCompound(key).getString("Character"));
+        }
+        return result;
+    }
+
+    public static boolean isMissed(ServerPlayer player, ResourceLocation questId) {
+        return root(player).getCompound(MISSED_KEY).contains(questId.toString());
+    }
+
+    public static void clearMissed(ServerPlayer player, ResourceLocation questId) {
+        CompoundTag root = root(player);
+        CompoundTag missed = root.getCompound(MISSED_KEY);
+        missed.remove(questId.toString());
+        if (missed.isEmpty()) root.remove(MISSED_KEY);
+        write(player, root);
     }
 
     public static void start(

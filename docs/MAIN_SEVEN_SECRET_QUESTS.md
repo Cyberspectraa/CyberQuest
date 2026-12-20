@@ -1,10 +1,16 @@
-# The Fractured Island — Main Seven personal quests (CyberQuest 0.3.0-alpha.21)
+# The Fractured Island — Main Seven personal quests (CyberQuest 0.3.0-alpha.29)
 
-Six new side quests are supplied in datapacks. **Katie's existing `cyberquest:katie_yarn` quest is preserved unchanged**. No quest starts from ordinary right-click; CyberNpc's authored friendship dialogue (requires matching CyberNpc update) grants these six quests at relationship Trust >=2 and Affection >=1.
+The seven quests start through friendship dialogue. Kai's historical quest ID remains in saves even though the task now uses a lantern.
+
+## Missed quests
+
+With CyberNpc 0.45.42, a successful NPC departure moves accepted, unfinished personal quests to **Chronicle → Missed**. This includes quests ready to hand in. The entry explains who left. The server clears tracking for that quest and removes it from active objectives. There is no XP, completion credit or reputation penalty. Other quests stay active, completed quests stay resolved, and undiscovered quests stay hidden.
+
+The server checks online players after a recorded departure and checks returning players at login. It preserves accepted progress in `CyberQuest.MissedPersonal` for recovery if the departure ledger is restored. A recovered quest does not take over the current HUD objective.
 
 | NPC | ID | Quest | Objectives |
 | --- | --- | --- | --- |
-| Kai | `kai_choso_plush` | A Piece of Home | **Show** existing `cybernpc:choso_plush` to Kai, do not consume it |
+| Kai | `kai_choso_plush` | A Light in the Window | Craft a lantern and discuss leaving a light on |
 | Katie | `katie_yarn` (existing) | A Little Yarn | Craft 64 `cybernpc:yarn` |
 | Elara | `elara_lost_route` | The Lost Route | Craft map; compare notes about dangerous paths |
 | Rowan | `rowan_welcome_meal` | A Table for Strangers | Craft 8 bread; discuss a welcome meal |
@@ -12,17 +18,9 @@ Six new side quests are supplied in datapacks. **Katie's existing `cyberquest:ka
 | Nadia | `nadia_failsafe` | The Last Failsafe | Craft 2 repeaters; plan a failsafe test |
 | Orin | `orin_star_notes` | A Sky Worth Remembering | Craft spyglass; discuss the sky |
 
-All six new quests use existing `CRAFT`, `DISCOVER` and `DELIVER_ITEM` objective types. No new quest data format, worldgen or non-vanilla dependencies. All are manually turned in through their NPC's secret dialogue and give small vanilla XP; CyberNpc grants a one-time Trust improvement on completion. They are not guild contracts.
+## Multiplayer check
 
-**Kai's plush already exists but has no natural acquisition route**: the series owner should place it in a hidden chest or otherwise make it discoverable manually. We intentionally do not automatically spawn the special story item. For Katie, existing progress and completion data remain valid.
-
-## Testing
-- Install both CyberNpc and CyberQuest builds from their respective development branches.
-- Raise Trust/Affection through existing non-repeatable daily conversations, then verify the secret choice appears.
-- Speak to each NPC; do not see unrelated characters' secret quests.
-- Progress two objectives in either order for the other five; crafted items must be crafted *after* accepting.
-- Kai: while holding the pre-existing plush, choose the return option; player should keep it.
-- Katie: existing active/completed yarn quest should remain accessible after upgrade.
-- Finish each quest once, collect rewards once and confirm the completed follow-up line.
-- Multiplayer: per-player quest and friendship state must not leak.
-- No automatic quest unlocking from plain interaction; no engine/packet changes.
+1. Have two players accept Katie's quest. Track it on one player and log the other out. Leave an unrelated quest active.
+2. Approach the Rift with Katie, close the farewell, then ask her to stay. Both quests must remain available.
+3. Lead her back, confirm the goodbye and wait for the actual crossing. Verify the missed entry and HUD on the first player, then log the second player back in and check their Chronicle.
+4. Repeat with a completed personal quest and one never accepted. Verify the completed entry and reward totals stay unchanged and no hidden quest is revealed.

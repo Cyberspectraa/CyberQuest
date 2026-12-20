@@ -36,6 +36,10 @@ public record JournalEntry(
         objectives = objectives == null ? List.of() : List.copyOf(objectives);
     }
 
+    public boolean archived() {
+        return "COMPLETED".equals(status) || "MISSED".equals(status);
+    }
+
     private static String safe(String value) {
         return value == null ? "" : value;
     }
